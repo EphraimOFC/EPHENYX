@@ -271,3 +271,14 @@ The latest V1/V2 commits were inspected beyond the earlier feature inventory:
 - Add file-signature-first MIME detection to the safe upload/download design checklist.
 - No new V1 feature was found in its latest commit; it is an endpoint migration only.
 - No upstream code or design was copied. Existing EPHENYX command UX and song.js remain unchanged.
+## Source update — 29 November 2026 (V2 review)
+
+Reviewed the latest V2 commits, including [myfunc.js](https://github.com/EliteProTech/ELITE-PRO-V2/commit/14b6893f7c519258eb61ef788196f3109cf4aff4), [index.js](https://github.com/EliteProTech/ELITE-PRO-V2/commit/4db49e1e2dde68d619913399bbb1529c30282412), [autopresence.js](https://github.com/EliteProTech/ELITE-PRO-V2/commit/d52eae11b532b7546606e552a935719332410537), and [statuslistener.js](https://github.com/EliteProTech/ELITE-PRO-V2/commit/51fbe6b820b79d1731d22cb07d269c68ad051bdb).
+
+- **Owner-list cache behavior:** V2 replaces its mtime-based owner-list cache with a synchronous read/parse on every call, retaining the last known list if reading/parsing fails. This favors freshness but adds disk I/O to every caller and should be benchmarked before copying. EPHENYX should retain bounded, change-aware caching.
+- **Auto-presence event scope:** the `messages.upsert` handler removes the `type === 'notify'` gate. It now considers all upsert batches (including append/history categories), then filters bot/status/newsletter/protocol/stub messages and deduplicates by chat within the batch. This may emit typing/recording presence for historical or appended messages when global auto-presence modes are enabled. Do not adopt without explicit event-type filtering and tests.
+- **Auto-view/like-status event scope:** the status listener also removes the `type === 'notify'` gate. It now schedules status read/like actions for status upserts regardless of upsert type. It retains a 2-second debounce and bounded 1-hour processed/deleted caches (1,000 each), but may process historical/appended statuses when enabled. EPHENYX should keep this opt-in and only process the intended live-notify event category, unless the user explicitly chooses another behavior.
+- **URL/file helper safety:** the inspected V2 `getFile` helper accepts arbitrary HTTP(S) URLs and buffers the full response via `arrayBuffer()` without an explicit timeout, byte limit or strict destination/redirect allowlist. This is an SSRF and resource-exhaustion risk when called with untrusted URLs. Do not copy this helper as-is.
+- **Browser identity change:** the prior Ubuntu Chrome selection remains a connection-identity change, not a feature. No test evidence was included in the source commit; not adopted.
+
+These are source observations only. No commands or UX were copied, and the existing EPHENYX song.js design remains unchanged.
