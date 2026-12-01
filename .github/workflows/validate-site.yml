@@ -13,6 +13,7 @@ on:
       - data.json
       - robots.txt
       - sitemap.xml
+      - llms.txt
       - favicon.svg
       - .github/workflows/validate-site.yml
   push:
@@ -33,6 +34,7 @@ jobs:
           const html = fs.readFileSync('index.html', 'utf8');
           const robots = fs.readFileSync('robots.txt', 'utf8');
           const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
+          const llms = fs.readFileSync('llms.txt', 'utf8');
           const favicon = fs.readFileSync('favicon.svg', 'utf8');
           for (const project of data.projects) {
             if (!html.includes(project.name)) throw new Error('Project not present in static HTML: ' + project.name);
@@ -49,6 +51,14 @@ jobs:
             if (!sitemap.includes(canonical)) throw new Error('Project page missing from sitemap: ' + page);
           }
           if (!sitemap.includes('https://ephraimofc.github.io/EPHENYX/')) throw new Error('Homepage canonical URL is missing');
+          for (const name of ['EPHENYX OFC', 'EPHENYX PRO', 'EPHENYX AI', 'EPHENYX CLOUD', 'EPHENYX API']) {
+            if (!llms.includes(name)) throw new Error('llms.txt is missing project: ' + name);
+          }
+          for (const page of ['ofc.html', 'pro.html', 'ai.html', 'cloud.html', 'api.html']) {
+            if (!llms.includes('https://ephraimofc.github.io/EPHENYX/' + page)) throw new Error('llms.txt is missing project page: ' + page);
+          }
+          if (!llms.includes('https://ephraimofc.github.io/EPHENYX/sitemap.xml')) throw new Error('llms.txt is missing sitemap link');
+          if (/github\.com\/EphraimOFC\/(EPHENYX-AI|EPHENYX-CLOUD|EPHENYXPRO|EPHENYX-OFC)/i.test(llms)) throw new Error('llms.txt must not link private repositories');
           if (!favicon.includes('<svg')) throw new Error('favicon.svg is not SVG markup');
           const jsonEnd = html.indexOf('</script>');
           const scriptStart = html.indexOf('<script>', jsonEnd + 9);
