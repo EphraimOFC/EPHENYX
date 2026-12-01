@@ -117,6 +117,40 @@ EliteProTech V1's single `ElitePro.js` handler contains a broad command set. Thi
 - `disable`, `save`, `clearchat`, `eval`, `ev`, `create`, `firelogo`, `cloud`
 - Restricted actions are not candidates for import without a threat model, permissions review, audit logging and explicit owner controls. Arbitrary code execution and unsafe remote fetches are excluded from EPHENYX implementation.
 
+## Recent source review — 2026-12-01
+
+Reviewed the current V1 and V2 main-branch source snapshots. This update records new implementation details, not imports.
+
+### V1: community XP and rank
+
+- `levelup on/off` enables/disables a per-group level system.
+- Eligible messages earn randomized 5–15 XP, with a 30-second per-member cooldown.
+- Progression uses a quadratic threshold (`100 × level²`) and title tiers through level 50.
+- `level`/`rank`/`xp` shows progress, rank, message count and next target; `leaderboard` lists the top 10.
+- Data is group-scoped, saved to `database/levels.json`, flushed periodically and on exit, with temporary-file replacement.
+
+**EPHENYX candidate:** community engagement / rank. If selected, use bounded storage, deterministic XP tests, anti-farming, per-group opt-in, and a reset/export control. Avoid copied level-card styling.
+
+### V2: recent reliability and resource limits
+
+- **Message-history filter:** event dispatch accepts recent messages and suppresses older timestamps/duplicates before handlers receive `messages.upsert`. Keep a fresh-message gate for status and automation handlers; timestamps that are missing still require careful handling.
+- **Fatal process errors:** unhandled rejection/uncaught exception now trigger controlled shutdown so a supervisor can restart, rather than silently continuing in an unknown state.
+- **Owner cache:** latest V2 source uses an mtime-aware cache plus explicit refresh after owner changes. A previous commit reverted to synchronous reads, so retain change-aware caching if re-engineered.
+- **Group metadata:** bounded cache, in-flight request deduplication, timeout and stale fallback reduce repeated API requests.
+- **Sound-sticker session:** temporary visual/audio processing has size, session, aggregate memory and concurrent-job limits (15 MB visual input, 16 MB audio, 8 sessions, 48 MB aggregate visual buffer, 2 jobs). The limits and cancellation/expiry behavior are more useful than copying the command implementation.
+
+**EPHENYX candidates:** sound-sticker/audio-visual conversion (provider/FFmpeg review required), bounded group metadata caching, and a supervisor-aware fatal-error policy.
+
+### Upstream API migration
+
+V1's latest source changed TikTok and MediaFire provider hosts. This is an upstream migration, not a feature; do not copy the new provider URL without validating ownership, authentication, availability, timeouts, response-size limits and SSRF behavior.
+
+### Updated shortlist
+
+- **Community engagement:** `levelup`, `level`, `leaderboard` — opt-in per group; anti-farming and bounded persistence.
+- **Media utilities:** sound-sticker audio/visual conversion — only after FFmpeg resource bounds and provider validation.
+- **Reliability patterns:** fresh-message filtering, bounded metadata cache, in-flight deduplication, safe fatal-error restart policy — engineering patterns, not new user commands.
+
 ## Review note
 
 The V1 command names were extracted from the source handler. V2 source inspection confirmed examples of join approval, disappearing messages, pin/unpin, polls, hashing, TikTok and YouTube download, chatbot modes, Tic-Tac-Toe and group member tagging. Commands may be provider-dependent, outdated, or unsafe; source existence is not proof of current functionality. We will validate each selected feature before implementation.
