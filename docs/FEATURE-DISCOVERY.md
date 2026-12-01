@@ -301,3 +301,28 @@ Latest source revisions rechecked:
 | V1 `ElitePro.js` | Latest commit moves existing TikTok/media/AI/lyrics provider calls to `api.eliteprotech.site`; it is a host migration, not a new command. | Do not depend on upstream hostname changes; EPHENYX API provider routing remains centrally configured and validated. |
 
 The feature shortlist is unchanged. Optional level/XP progression remains a candidate only after group opt-in, bounded user/group storage, anti-farming cooldowns, retention/reset controls and private atomic persistence are designed. No bot command was imported, and song.js was not changed.
+
+
+## Source update — 1 December 2026 (V1 leveling + V2 bounded-state review)
+
+### V1 level commands and persistence
+
+The current V1 handler exposes the following group-only commands:
+- `.levelup on/off` — group-admin/group-owner/creator controlled, with status output.
+- `.level`, `.rank`, `.xp` — show the caller's level or a mentioned/replied-to member's card; only when the group feature is enabled.
+- `.leaderboard`, `.lb`, `.top` — top 10 group users; only when enabled.
+
+The implementation in `lib/levels.js` grants 5–15 XP per eligible message, with a 30-second per-user cooldown, quadratic thresholds (100 × level²), and a level cap of 1,000. Commands are excluded from XP. Group/user state is kept in memory and periodically flushed to JSON.
+
+**EPHENYX candidate:** Optional per-group progression, with group admin enable/disable, member rank cards and a top-10 leaderboard. Before implementation, enforce bounded group/member population, retention/reset controls, atomic private writes, strict schema validation, and deterministic anti-farming tests. The source has no population cap and does not explicitly set restrictive file permissions.
+
+### V2 bounded caches and status automation
+
+- `lib/myfunc.js`: group metadata cache is bounded to 500 groups and 5-minute TTL; lookup wait is bounded to 2.5 seconds, in-flight lookups are shared, and cached metadata is used when the request is slow/fails. LID mapping cache is bounded to 5,000 entries/30 minutes; message cache to 2,000; contact cache to 5,000; chat cache to 1,000. This is a useful engineering pattern. A timeout fallback must not leave a permanently pending request entry; EPHENYX should remove timed-out entries safely and support retry/abort.
+- `autopresence.js`: sends recording/typing presence for eligible chats, skips status/newsletter/fromMe/protocol/stub events, and deduplicates per chat in one batch. It is controlled by global auto-presence flags and has no per-chat scope in this handler. EPHENYX should keep it off by default, live-event-only, and offer per-chat controls rather than broad automatic presence.
+- `statuslistener.js`: optional auto-view/auto-like; 2-second debounce, deleted-status cancellation, 1-hour dedup TTL and 1,000-entry bounds. It is sensitive automation. EPHENYX should require explicit opt-in, restrict to live status events, and respect deletion before processing.
+- `lib/myfunc.js` file fetch helper buffers HTTP(S) responses before applying a 100 MiB limit, without explicit timeout or strict destination/redirect allowlisting. This is an SSRF/resource-exhaustion risk. Do not copy; enforce destination allowlist, DNS/IP policy, redirect checks, timeouts and streaming size limits in our API.
+
+The V1 handler also contains a hard-coded external GIF-provider API key. Its value is not reproduced. Treat it as exposed upstream and do not copy any credential or provider endpoint into EPHENYX.
+
+No commands or UX were imported. The feature shortlist is unchanged; level/XP remains optional Tier III community feature. Existing EPHENYX command UX and `song.js` remain untouched.
