@@ -58,7 +58,7 @@ jobs:
             if (!llms.includes('https://ephraimofc.github.io/EPHENYX/' + page)) throw new Error('llms.txt is missing project page: ' + page);
           }
           if (!llms.includes('https://ephraimofc.github.io/EPHENYX/sitemap.xml')) throw new Error('llms.txt is missing sitemap link');
-          if (/github\\.com\\/EphraimOFC\\/(EPHENYX-AI|EPHENYX-CLOUD|EPHENYXPRO|EPHENYX-OFC)/i.test(llms)) throw new Error('llms.txt must not link private repositories');
+          if (/github\.com\/EphraimOFC\/(EPHENYX-AI|EPHENYX-CLOUD|EPHENYXPRO|EPHENYX-OFC)/i.test(llms)) throw new Error('llms.txt must not link private repositories');
           if (!favicon.includes('<svg')) throw new Error('favicon.svg is not SVG markup');
           const jsonEnd = html.indexOf('</script>');
           const scriptStart = html.indexOf('<script>', jsonEnd + 9);
