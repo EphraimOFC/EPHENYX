@@ -326,3 +326,25 @@ The implementation in `lib/levels.js` grants 5–15 XP per eligible message, wit
 The V1 handler also contains a hard-coded external GIF-provider API key. Its value is not reproduced. Treat it as exposed upstream and do not copy any credential or provider endpoint into EPHENYX.
 
 No commands or UX were imported. The feature shortlist is unchanged; level/XP remains optional Tier III community feature. Existing EPHENYX command UX and `song.js` remain untouched.
+
+## Source update — EliteProTech latest commit (2026-12-01)
+
+Latest source snapshots reviewed:
+- V2: [b73eed220f](https://github.com/EliteProTech/ELITE-PRO-V2/commit/b73eed220f5279f3f1c03ac2c0d32451858bc762).
+- V1: [cb8ea6ffd6](https://github.com/EliteProTech/ELITE-PRO-V1/commit/cb8ea6ffd6912eed159ce1d5225fa64f94a2345f); the latest commit is still an API-host migration, not a new command capability.
+
+### New V2 observations
+
+| Source | Verified behavior | EPHENYX recommendation |
+|---|---|---|
+| V2 event dispatch (index.js) | messages.upsert is dispatched without the prior notify-only gate. The auto-presence plugin now explicitly returns unless type is notify, but the status listener still does not filter the upsert type before auto-view/auto-like processing. | Keep presence and status automation live-event-only by default. Add tests for notify, append/history and status deletion. Never enable status automation globally without explicit opt-in. |
+| V2 owner cache | Owner-list cache uses file mtime and an explicit refresh after owner add/delete. This avoids repeated synchronous JSON parsing when unchanged. | Useful pattern: validated cache, change-aware refresh, and mutation hooks; avoid silent malformed-file fallback for authorization. |
+| V2 fatal process handlers | Unhandled rejection/exception handling now uses a guarded fatal-exit path rather than merely logging and continuing. | Good reliability pattern only if the process supervisor restarts safely and session state remains intact; verify graceful shutdown and retry behavior. |
+| V2 saudio resource bounds | Adds at most 8 visual sessions, 48 MiB aggregate visual session buffers, and 2 concurrent processing jobs. Existing processing still depends on FFmpeg and media buffering. | Candidate media utility, but profile CPU/RAM on constrained bot hosts; prefer isolated processing workers and streaming limits. No automatic import. |
+
+### Security note
+
+The latest source still contains generic HTTP(S) file-fetch helpers that buffer response bodies and lack a strict destination/redirect allowlist. Do not copy them into EPHENYX. Use the EPHENYX API gateway with destination allowlisting, DNS/IP policy, redirect revalidation, timeouts, and streaming byte limits.
+
+The shortlist remains unchanged. No command or design was imported, and existing EPHENYX song.js behavior is untouched.
+
