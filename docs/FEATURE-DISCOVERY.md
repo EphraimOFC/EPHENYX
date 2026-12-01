@@ -282,3 +282,22 @@ Reviewed the latest V2 commits, including [myfunc.js](https://github.com/ElitePr
 - **Browser identity change:** the prior Ubuntu Chrome selection remains a connection-identity change, not a feature. No test evidence was included in the source commit; not adopted.
 
 These are source observations only. No commands or UX were copied, and the existing EPHENYX song.js design remains unchanged.
+
+
+## Source update — 1 December 2026
+
+Latest source revisions rechecked:
+- EliteProTech V2: [`14b6893`](https://github.com/EliteProTech/ELITE-PRO-V2/commit/14b6893f7c519258eb61ef788196f3109cf4aff4) (29 Nov), plus [`4db49e1`](https://github.com/EliteProTech/ELITE-PRO-V2/commit/4db49e1e2dde68d619913399bbb1529c30282412), [`d52eae1`](https://github.com/EliteProTech/ELITE-PRO-V2/commit/d52eae11b532b7546606e552a935719332410537), and [`51fbe6b`](https://github.com/EliteProTech/ELITE-PRO-V2/commit/51fbe6b820b79d1731d22cb07d269c68ad051bdb).
+- EliteProTech V1: [`cb8ea6f`](https://github.com/EliteProTech/ELITE-PRO-V1/commit/cb8ea6ffd6912eed159ce1d5225fa64f94a2345f) (26 Nov).
+
+### Newly verified implementation and safety findings
+
+| Source change | Observation | EPHENYX recommendation |
+|---|---|---|
+| V2 `lib/myfunc.js` owner lookup | Replaced mtime-based cache with synchronous JSON read on every owner lookup; keeps the last known list if read/parse fails. | Preserve a validated change-aware cache to avoid repeated disk I/O. Treat malformed owner data as a monitored error, not a silent authorization source. |
+| V2 `autopresence.js` | Removed the `type !== 'notify'` event filter. | Process live events only by default; avoid replay/history presence updates. |
+| V2 `statuslistener.js` | Removed the `notify` event-type filter for auto-view/like status. | Keep status automation opt-in, live-event-only, and never apply it to historical sync. |
+| V2 `index.js` | Always selects Ubuntu Chrome for registered sessions instead of conditionally using Android. No rationale or pairing test was attached. | Not adopted; browser identity is not a feature and should not change without protocol evidence. |
+| V1 `ElitePro.js` | Latest commit moves existing TikTok/media/AI/lyrics provider calls to `api.eliteprotech.site`; it is a host migration, not a new command. | Do not depend on upstream hostname changes; EPHENYX API provider routing remains centrally configured and validated. |
+
+The feature shortlist is unchanged. Optional level/XP progression remains a candidate only after group opt-in, bounded user/group storage, anti-farming cooldowns, retention/reset controls and private atomic persistence are designed. No bot command was imported, and song.js was not changed.
