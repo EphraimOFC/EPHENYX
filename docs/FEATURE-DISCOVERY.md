@@ -348,3 +348,14 @@ The latest source still contains generic HTTP(S) file-fetch helpers that buffer 
 
 The shortlist remains unchanged. No command or design was imported, and existing EPHENYX song.js behavior is untouched.
 
+
+
+## Source delta review — 2026-12-02
+
+The latest upstream revisions were checked directly rather than treating the earlier audit as current.
+
+- **EliteProTech V2** at `ee466e2987f43f1acbff74d69c519b962d1d18e8` changes only the YouTube search result caption numbering in `plugins/search/ytsearch.js` (removes the period after the index). This is a presentation-only change, not a new feature or API capability. EPHENYX should keep its own result formatting.
+- **EliteProTech V1** at `cb8ea6ffd6912eed159ce1d5225fa64f94a2345f` migrates the TikTok search/stalk, MediaFire download and AI note endpoints from the older `eliteprotech-apis.zone.id` host to `api.eliteprotech.site`. This is an upstream endpoint migration, not a new feature. EPHENYX should continue using its own API endpoints and strict host allowlists rather than depending on these upstream URLs.
+- The V1 repository root contains a tracked `.env` file. Its contents were deliberately not inspected or copied. Treat tracked environment files in source repositories as potentially sensitive; do not import them into EPHENYX, and have the source maintainer review/remove any real credentials and rotate them if they were exposed.
+
+No new feature was selected from this source delta. The existing candidate shortlist remains unchanged.
