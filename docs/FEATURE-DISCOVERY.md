@@ -359,3 +359,21 @@ The latest upstream revisions were checked directly rather than treating the ear
 - The V1 repository root contains a tracked `.env` file. Its contents were deliberately not inspected or copied. Treat tracked environment files in source repositories as potentially sensitive; do not import them into EPHENYX, and have the source maintainer review/remove any real credentials and rotate them if they were exposed.
 
 No new feature was selected from this source delta. The existing candidate shortlist remains unchanged.
+
+
+## Source delta review — 2026-12-07
+
+Latest upstream heads were rechecked against GitHub commit metadata.
+
+- **EliteProTech V1** remains at `cb8ea6ffd6912eed159ce1d5225fa64f94a2345f` (2026-11-26). Its latest visible source history still centers on the existing level/XP command implementation and prior provider-host migration; no newer user-facing capability was identified in the current five-commit history.
+- **EliteProTech V2** latest commit: [`6dfd7fbc`](https://github.com/EliteProTech/ELITE-PRO-V2/commit/6dfd7fbc828cc6b317d23dbfbdefbe34de8f6dd2) (2026-12-07). The commit changes `ElitePro.js` credential persistence to call `saveCreds()` first and attempt a temporary-file fallback if it throws, while the fallback's own failure is silently swallowed. It also upgrades Baileys from 7.0.2 to 7.1.1 and Sharp from 0.34.5 to 0.35.6.
+- The V2 commit is reported by GitHub as **unsigned**. That is provenance metadata, not proof of malicious code, but it means the change does not have a verified commit signature in the returned metadata.
+
+### EPHENYX assessment
+
+- The Baileys/Sharp upgrades are dependency changes, not a feature to copy. Evaluate them in an isolated dependency branch with lockfile review, install scripts, protocol regression tests and separate PRO Android / OFC SMB pairing tests before considering adoption.
+- Credential persistence must never fail silently. If both the primary save and fallback fail, surface a bounded, sanitized health error and stop treating the session as safely persisted; do not log credential material.
+- No new command capability was selected from this V2 delta. The existing shortlist remains unchanged.
+- The V1 level/XP feature remains an optional Tier III candidate only, with per-group opt-in, bounded state, retention/reset controls, atomic private writes and anti-farming tests.
+
+This is a source-level review only. No upstream dependency, credential handler, command or design was copied into EPHENYX. Existing `song.js` behavior remains untouched.
