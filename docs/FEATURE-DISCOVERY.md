@@ -377,3 +377,24 @@ Latest upstream heads were rechecked against GitHub commit metadata.
 - The V1 level/XP feature remains an optional Tier III candidate only, with per-group opt-in, bounded state, retention/reset controls, atomic private writes and anti-farming tests.
 
 This is a source-level review only. No upstream dependency, credential handler, command or design was copied into EPHENYX. Existing `song.js` behavior remains untouched.
+
+
+
+## Source delta review — 2026-12-08
+
+Reviewed the two latest EliteProTech V2 commits after the 2026-12-07 snapshot. The range from `6dfd7fbc` to `bc6f0829` contains two commits and changes only `ElitePro.js` and `README.md`.
+
+- **Health listener retry removal:** V2 removes `healthServerRetryTimer` and the one-second retry after `EADDRINUSE`. If another process temporarily owns the configured health port at startup, this worker no longer retries that listener. EPHENYX should retain bounded retry/backoff for transient bind conflicts and expose readiness failure distinctly from WhatsApp connection state.
+- **Deployment guidance removed:** the README removes its guidance for restoring environment defaults from `settings.json`, persistent `database/` storage via `BOT_DATA_DIR`, preserving the complete Baileys `session/` directory (not just `creds.json`), and the `/readyz` health endpoint. This is a documentation regression for self-hosted users. EPHENYX CLOUD should document persistent volumes and readiness probes explicitly.
+- **No new user-facing command or API capability** was added in this two-commit range. These are reliability and documentation changes, not feature candidates.
+- The latest V2 head `bc6f0829` is reported as unsigned in GitHub commit metadata. This is a provenance observation, not a finding that the code is malicious.
+
+### EPHENYX decisions
+
+1. Keep bounded health-listener retry and test temporary port conflicts.
+2. Preserve full session-directory persistence; never assume `SESSION_ID` alone restores all Signal keys.
+3. Keep `/readyz` separate from liveness and require readiness to reflect actual dependency state.
+4. Add persistent-volume, backup and restore requirements to CLOUD's hosting checklist.
+5. Do not copy dependency or session-handler changes without isolated Node/Baileys and device-specific pairing tests.
+
+No upstream code, dependency, credential or command UX was copied. No EPHENYX bot source or `song.js` was changed.
