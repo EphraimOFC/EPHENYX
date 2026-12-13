@@ -171,3 +171,28 @@ These are source observations, not claims of live feature availability. No V2 co
 ## Source-backed review
 
 The detailed source review, implementation safety adaptations, tiers and exclusions are in [Feature review — 23 November 2026](./FEATURE-REVIEW-2026-11-23.md). This is a shortlist for selection only; no commands were added to PRO or OFC.
+
+## Source-code audit — EliteProTech V2 uploader (2026-12-13)
+
+A direct review of `lib/uploader.js` on the current V2 main branch found materially different safety controls across its upload providers:
+
+| Provider path | Source-verified behavior | EPHENYX decision |
+|---|---|---|
+| EliteProTech URL uploader | Checks existence, then streams the file to a fixed HTTPS endpoint; no explicit regular-file check, byte ceiling, request timeout, redirect policy or returned-URL validation is visible in this function. | Do not copy as-is. Require regular-file validation, a configurable hard byte ceiling, bounded timeout, redirects disabled or revalidated, and strict HTTPS response-URL validation. |
+| ImgBB uploader | Checks existence and streams to a fixed HTTPS endpoint; no explicit byte ceiling or request timeout is configured in the shown request. | Apply the same file and network bounds; never log upload credentials or response bodies containing private data. |
+| EZGIF conversion | Uses multi-step form submissions and allows up to five redirects in both Axios calls. The second request target is derived from parsed HTML. | Do not reuse this flow in a multi-tenant service without strict host/path validation on every step, redirect revalidation, timeouts and response-size limits. |
+| transfr.one uploader | Checks regular-file status, enforces a 95,000,000-byte limit and sets a 120-second timeout; returns the provider-supplied URL after only checking that it exists. | Retain the positive file-boundary pattern, but validate the returned URL against HTTPS and an explicit host policy before exposing it. |
+
+These are source-level observations, not proof of provider compromise or live service behavior. The audit is intentionally a selection/security note; no uploader code, endpoint or visual design is copied into EPHENYX.
+
+### EPHENYX media-upload acceptance checklist
+
+- Validate the source with `lstat`/equivalent and reject directories, symlinks where inappropriate, and non-regular files.
+- Enforce a configurable size ceiling before opening a stream; use stream limits as a second boundary.
+- Set connection and total request timeouts; abort streams on timeout or cancellation.
+- Disable redirects for credential-bearing uploads, or revalidate every redirect destination and never forward credentials cross-origin.
+- Validate response status, content type, response byte limit and returned URL (HTTPS, hostname allowlist, no credentials, no private IP literals).
+- Clean temporary files in `finally` after success, failure and cancellation; never keep a second full-size copy unnecessarily.
+- Add tests for oversized files, symlinks, timeout, redirect, malformed JSON, non-HTTPS URL, lookalike host and cleanup on rejection.
+
+No bot command or `song.js` behavior is changed by this audit.
