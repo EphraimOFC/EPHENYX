@@ -13,6 +13,7 @@
 <p align="center">
   <a href="#the-ecosystem">The ecosystem</a> &nbsp;·&nbsp;
   <a href="#connect">Connect</a> &nbsp;·&nbsp;
+  <a href="about.html">Founder profile</a> &nbsp;·&nbsp;
   <a href="#site-content">Site content</a>
 </p>
 
@@ -24,7 +25,7 @@ EPHENYX brings together independent software projects, WhatsApp automation and p
 
 ### Developer profile
 
-Ephraim Moses is an independent developer building WhatsApp bots and automation, AI integrations, Node.js services, media APIs, private cloud infrastructure and digital tools. EPHENYX is the project ecosystem for experiments, engineering work and software releases.
+[Ephraim Moses (MR EPHRAIM OFC)](./about.html) is an independent developer and digital builder from Port Harcourt, Rivers State, Nigeria. He is the founder and creator of EPHENYX, building WhatsApp automation, AI integrations, Node.js services, media APIs, cloud infrastructure and digital tools.
 
 | Project | Focus | Repository |
 |---|---|---|
